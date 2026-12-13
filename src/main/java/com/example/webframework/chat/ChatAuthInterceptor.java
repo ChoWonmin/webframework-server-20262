@@ -31,8 +31,8 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class ChatAuthInterceptor implements ChannelInterceptor {
 
-    private static final Pattern SEND_DESTINATION = Pattern.compile("/app/chat/rooms/([1-9][0-9]*)/send");
-    private static final Pattern SUBSCRIBE_DESTINATION = Pattern.compile("/topic/chat/rooms/([1-9][0-9]*)");
+    private static final Pattern SEND_DESTINATION = Pattern.compile("/app/chat/rooms/([1-9][0-9]*)/(?:send|draw|clear)");
+    private static final Pattern SUBSCRIBE_DESTINATION = Pattern.compile("/topic/chat/rooms/([1-9][0-9]*)(?:/(?:drawing|game))?");
 
     private final ChatRoomService chatRoomService;
     private final JwtDecoder jwtDecoder;
@@ -108,7 +108,7 @@ public class ChatAuthInterceptor implements ChannelInterceptor {
         try {
             return Long.valueOf(matcher.group(1));
         } catch (NumberFormatException e) {
-            throw new AccessDeniedException("올바르지 않ㄹ은 채팅방 번호힙니다.");
+            throw new AccessDeniedException("올바르지 않은 채팅방 번호힙니다.");
         }
     }
 }

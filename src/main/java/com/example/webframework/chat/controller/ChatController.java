@@ -4,6 +4,8 @@ import com.example.webframework.chat.dto.ChatMessageResponse;
 import com.example.webframework.chat.dto.ChatRequest;
 import com.example.webframework.chat.dto.ChatResponse;
 import com.example.webframework.chat.service.ChatRoomService;
+import com.example.webframework.game.dto.GameEvent;
+import com.example.webframework.game.service.GameService;
 import com.example.webframework.user.UserAccount;
 import com.example.webframework.user.UserAccountRepository;
 import com.example.webframework.user.UserAccountService;
@@ -34,6 +36,7 @@ public class ChatController {
 
     private final ChatRoomService chatRoomService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final GameService gameService;
 
     @MessageMapping("/chat/rooms/{roomId}/send")
     public void send(@DestinationVariable("roomId") Long roomId , @Valid ChatRequest request, Principal principal) {
@@ -47,6 +50,15 @@ public class ChatController {
         messagingTemplate.convertAndSend(
                 "/topic/chat/rooms/" + roomId, response
         );
+
+        boolean finished = gameService.checkAnswer(roomId, accountId, response.nickname(), response.content());
+
+        if (finished) {
+            messagingTemplate.convertAndSend(
+                    "/topic/chat/rooms/" + roomId + "/game",
+                    new GameEvent("FINISHED")
+            );
+        }
     }
 
 }
